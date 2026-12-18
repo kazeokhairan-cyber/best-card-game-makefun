@@ -9,6 +9,7 @@ export const ENERGY_PER_TURN = 3;
 export const HAND_LIMIT = 7;
 export const OPENING_HAND = 5;
 export const DRAW_PER_TURN = 1;
+export const ENRAGE_TURN = 7; // from this turn the rival's strikes grow +2/turn
 
 export const ELEMENTS = {
   ember: {
@@ -61,4 +62,21 @@ export const RIVALS = [
     strikes: [9, 10, 12], shields: 10, heals: 7, charges: 16, drains: 1,
     taunt: 'The garden itself stands up to duel you.',
   },
+];
+
+// Relics: draft one of three after each duel you win. Each bends a rule for
+// the rest of the run, so the ladder is a build, not just three fights.
+export const RELICS = [
+  { id: 'ember-heart', name: 'EMBER HEART', glyph: '◆', hue: '#ff5a2a',
+    text: 'Ember combo burns for 7 instead of 4.' },
+  { id: 'tide-charm', name: 'TIDE CHARM', glyph: '≈', hue: '#39c2e8',
+    text: 'Gain 3 shield at the start of every turn.' },
+  { id: 'thorn-crown', name: 'THORN CROWN', glyph: '♣', hue: '#3fbf4f',
+    text: 'Start every duel with thorns 2.' },
+  { id: 'star-lens', name: 'STAR LENS', glyph: '★', hue: '#ffd94d',
+    text: 'Draw 1 extra card every turn.' },
+  { id: 'phoenix-feather', name: 'PHOENIX FEATHER', glyph: '✦', hue: '#ffb03a',
+    text: 'Once per run, death leaves you at 8 life instead.' },
+  { id: 'sun-sigil', name: 'SUN SIGIL', glyph: '☀', hue: '#ffe98a',
+    text: '+1 energy every turn (4 instead of 3).' },
 ];

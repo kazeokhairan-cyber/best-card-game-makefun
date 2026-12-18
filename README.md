@@ -17,6 +17,13 @@ big readable cards, and a rival whose next move is always telegraphed:
   stuns the rival's move away entirely; thorns punish every hit.
 - **The ladder:** beat the Cinder Whelp, the Tide Revenant and the Thorn
   Sovereign back to back (healing +8 between duels) to take the Ember Crown.
+- **Relic draft:** after each win, draft 1 of 3 relics (Ember Heart, Tide
+  Charm, Thorn Crown, Star Lens, Phoenix Feather, Sun Sigil) that bend the
+  rules for the rest of the run — build your way up the ladder.
+- **Enrage:** from turn 7 the rival's strikes grow +2 every turn, with the
+  countdown on the table — stall and the telegraph outgrows your shield.
+- **Rarity:** rare cards wear a bright silver frame, epics a glowing gold
+  one; every card carries a painted scene of its element.
 - Cards slide, flip and fly; damage numbers burst; combos banner across the
   table; synthesised WebAudio snaps, hits, chimes and a quiet duel loop.
 

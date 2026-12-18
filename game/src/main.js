@@ -4,7 +4,7 @@
 import { ELEMENTS } from './config.js';
 import { seededRng } from './cards.js';
 import { createRun, startDuel, playCard, endPlayerTurn, beginPlayerTurn,
-         advanceLadder } from './state.js';
+         advanceLadder, chooseRelic } from './state.js';
 import { renderTitle, renderDuel, renderInterlude, renderEnd } from './render.js';
 import { initEffects, burst, burstFrozen, confettiRain, floatText,
          showBanner, shakeStage, stagePointOf } from './effects.js';
@@ -18,6 +18,7 @@ let run = createRun(shot ? seededRng(20261218) : Math.random);
 let busy = false; // true while the rival's move animates
 
 function render() {
+  if (run.screen !== 'duel') document.getElementById('banner-layer').innerHTML = '';
   if (run.screen === 'title') renderTitle(root, run);
   else if (run.screen === 'duel') renderDuel(root, run);
   else if (run.screen === 'interlude') renderInterlude(root, run);
@@ -88,6 +89,8 @@ function presentEvents(events) {
       case 'stolen': showBanner('CARD STOLEN!', `${ev.card.name} is torn from your hand`); sfx.hurt(); break;
       case 'charged': showBanner('CHARGING…', 'a huge strike comes next turn — shield or stun!'); sfx.stun(); break;
       case 'your-turn': sfx.turn(); logLine(`Turn ${ev.turn} — your move.`); break;
+      case 'revive': showBanner('PHOENIX FEATHER!', 'death refused — you rise at 8 life'); sfx.combo(); break;
+      case 'relic': logLine('Relic drafted.'); break;
       case 'run-win': sfx.win(); confettiRain(160); break;
       case 'duel-win': sfx.win(); confettiRain(90); break;
       case 'run-loss': sfx.lose(); shakeStage(true); break;
@@ -170,6 +173,14 @@ root.addEventListener('click', (e) => {
     showBanner(run.duel.rivalDef.name, run.duel.rivalDef.taunt);
     return;
   }
+  const relicEl = e.target.closest('.relic-card');
+  if (relicEl) {
+    sfx.combo();
+    presentEvents(chooseRelic(run, relicEl.dataset.relic));
+    presentEvents(advanceLadder(run)); render();
+    showBanner(run.duel.rivalDef.name, run.duel.rivalDef.taunt);
+    return;
+  }
   if (e.target.closest('#next-btn')) {
     sfx.click();
     presentEvents(advanceLadder(run)); render();
@@ -187,6 +198,10 @@ document.getElementById('mute-btn').addEventListener('click', () => {
 
 bindKeyboard({
   playByIndex(i) {
+    if (run.screen === 'interlude') {
+      root.querySelectorAll('.relic-card')[i]?.click();
+      return;
+    }
     if (run.screen !== 'duel' || !run.duel.hand[i]) return;
     const uid = run.duel.hand[i].uid;
     tryPlayCard(uid, root.querySelector(`.hand-row .card[data-uid="${uid}"]`));
@@ -216,28 +231,35 @@ function setupShotState(kind) {
     d.turn = 4;
     d.rival.life = 26; d.rival.shield = 0; d.rival.handCount = 5;
     d.player.life = 22; d.player.shield = 6; d.player.thorns = 3;
-    d.energy = 2;
+    d.energy = 3;
+    run.relics = ['ember-heart', 'tide-charm'];
     const byName = (name) => {
       const i = d.deck.findIndex(c => c.name === name);
       return i >= 0 ? d.deck.splice(i, 1)[0] : d.deck.pop();
     };
-    d.hand = ['Pyre Blast', 'Tide Guard', 'Frost Lock', 'Sap Mend', 'Comet Strike'].map(byName);
+    d.hand = ['Pyre Blast', 'Tide Guard', 'Frost Lock', 'Sap Mend', 'Starfall'].map(byName);
     d.playedThisTurn = ['Flame Lash', 'Spark Jab'].map(byName);
     d.discard = d.playedThisTurn.concat(d.deck.splice(0, 7));
     d.comboDone = { ember: true };
     d.intent = { kind: 'strike', value: 9, label: 'will strike for 9', icon: '⚔' };
     d.justDrawn.clear();
-    d.log = ['EMBER COMBO: +4 burn damage.'];
+    d.log = ['EMBER COMBO: +7 burn damage (Ember Heart).'];
     run.stats = { turns: 3, cardsPlayed: 9, combos: 2, biggestHit: 11, damageDealt: 21, rivalsBeaten: 1 };
     render();
-    showBanner('EMBER COMBO!', '+4 burn damage', '', true);
-    burstFrozen(640, 320, ['#ff5a2a', '#ffb03a', '#ffd94d', '#ffffff'], 42, 11);
-    floatText(212, 178, '-10', '', true);
+    showBanner('EMBER COMBO!', '+7 burn damage — Ember Heart relic!', '', true);
+    burstFrozen(640, 320, ['#ff5a2a', '#ffb03a', '#ffd94d', '#ffffff'], 44, 11);
+    burstFrozen(84, 76, ['#ff5a2a', '#ffb03a', '#7fe3ff', '#ffffff'], 26, 5);
+    floatText(212, 196, '-13', '', true);
   } else if (kind === 'win' || kind === 'loss') {
     run.stats = { turns: 14, cardsPlayed: 31, combos: 7, biggestHit: 19, damageDealt: 96, rivalsBeaten: kind === 'win' ? 3 : 1 };
+    run.relics = kind === 'win' ? ['ember-heart', 'star-lens'] : ['tide-charm'];
     run.screen = kind;
     render();
-    if (kind === 'win') burstFrozen(640, 210, ['#ff5a2a', '#ffb03a', '#1f9be0', '#3fbf4f', '#9b4dff', '#ffd94d'], 70, 23);
+    if (kind === 'win') {
+      burstFrozen(640, 84, ['#ff5a2a', '#ffb03a', '#1f9be0', '#3fbf4f', '#9b4dff', '#ffd94d'], 60, 23);
+      burstFrozen(300, 240, ['#ffb03a', '#ffd94d', '#ff5a2a', '#ffffff'], 40, 31);
+      burstFrozen(980, 240, ['#39c2e8', '#9b4dff', '#ffd94d', '#ffffff'], 40, 47);
+    }
   }
 }
 

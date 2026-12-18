@@ -250,3 +250,115 @@ html, body { height: 100%; background: #12060d; overflow: hidden;
 .loss-screen { background: radial-gradient(700px 420px at 50% 40%, rgba(120,10,5,.28), transparent 72%); }
 
 .float-sticky { animation: none; opacity: 1; }
+
+/* ---------- v2: arena, portraits, rarity, relics, enrage ---------- */
+.arena { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.arena svg { width: 100%; height: 100%; display: block; }
+.screen > *:not(.arena) { position: relative; z-index: 1; }
+.ember-dot { animation: ember-rise 3.4s ease-in-out infinite alternate; }
+@keyframes ember-rise { from { opacity: .25; translate: 0 10px; } to { opacity: 1; translate: 0 -16px; } }
+.rival-bob { animation: rival-bob 2.6s ease-in-out infinite; }
+@keyframes rival-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+
+.combo-banner { top: 472px; padding: 10px 40px 12px; }
+.combo-banner-title { font-size: 44px; }
+.duel-log { top: 446px; }
+
+.card-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card-art .el-icon { position: relative; z-index: 1; }
+.card-big { z-index: 2; }
+.rarity-rare { border-color: #cfe8ff; box-shadow: 0 12px 26px rgba(0,0,0,.55),
+  0 0 0 2px rgba(160,210,255,.65), 0 0 22px rgba(120,190,255,.45), inset 0 0 0 3px rgba(0,0,0,.22); }
+.rarity-epic { border-color: #ffd94d; animation: epic-glow 1.6s ease-in-out infinite alternate; }
+@keyframes epic-glow {
+  from { box-shadow: 0 14px 30px rgba(0,0,0,.6), 0 0 0 2px #ffb03a, 0 0 18px rgba(255,176,58,.55); }
+  to { box-shadow: 0 14px 30px rgba(0,0,0,.6), 0 0 0 3px #ffd94d, 0 0 40px rgba(255,217,77,.95); } }
+.card-rarity { position: absolute; right: 9px; bottom: 8px; font-size: 11.5px; font-weight: 900;
+  letter-spacing: .8px; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.55); }
+.rarity-tag-common { color: #d8c9ae; } .rarity-tag-rare { color: #a8dcff; }
+.rarity-tag-epic { color: #2a1502; background: linear-gradient(180deg, #ffe98a, #ffb03a); }
+.card-playable { overflow: hidden; }
+.card-playable::before { content: ""; position: absolute; top: -60%; left: -80%; width: 55%; height: 220%;
+  transform: rotate(24deg); pointer-events: none; z-index: 3;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.34), transparent);
+  animation: card-shine 3.2s ease-in-out infinite; }
+@keyframes card-shine { 0%, 55% { left: -80%; } 85%, 100% { left: 130%; } }
+
+.rival-panel { width: 446px; }
+.player-panel { width: 352px; }
+.badge-enrage { background: #5c0d02; color: #ffb03a; border: 2px solid #ff5a2a;
+  animation: pulse .6s infinite alternate; }
+.badge-enrage-soon { background: rgba(40,16,30,.85); color: #e8cfae; border: 2px solid rgba(255,214,140,.5); }
+.intent-icon { animation: pulse .8s infinite alternate; }
+.life-bar::after { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 31px, rgba(0,0,0,.35) 31px 33px); }
+.life-num { z-index: 1; }
+
+.center-card { width: 158px; height: 224px; }
+.center-card .card-art { height: 78px; }
+.pile-box { width: 116px; height: 168px; border-style: solid; gap: 0; }
+.pile-stack { position: relative; width: 74px; height: 104px; margin-bottom: -58px; }
+.pile-stack .card-back { position: absolute; left: 0; top: 0; margin-left: 0; }
+.pile-stack .card-back:nth-child(1) { transform: rotate(-7deg) translate(-7px, 3px); }
+.pile-stack .card-back:nth-child(2) { transform: rotate(3deg) translate(5px, 1px); }
+.pile-stack .card-back:nth-child(3) { transform: rotate(-1deg); }
+.pile-num { position: relative; z-index: 1; margin-top: 52px; padding: 0 12px; border-radius: 999px;
+  background: rgba(16,5,18,.88); border: 2px solid rgba(255,214,140,.6); font-size: 34px; }
+.pile-label { margin-top: 5px; }
+.combo-tracker { width: 262px; }
+.combo-pip { padding: 7px 10px; font-size: 17px; }
+
+.relic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+.relic-row-label { font-size: 13px; font-weight: 900; letter-spacing: 1.8px; color: #ffd94d; }
+.relic-chip { font-size: 14.5px; font-weight: 900; padding: 3px 10px; border-radius: 999px;
+  color: #fff6e8; background: rgba(16,5,18,.85); border: 2px solid var(--relic);
+  box-shadow: 0 0 12px var(--relic); }
+.relic-chip b { color: var(--relic); }
+.relic-draft { display: flex; gap: 18px; margin-top: 20px; }
+.relic-card { width: 248px; padding: 20px 18px 16px; cursor: pointer; border-radius: 20px;
+  display: flex; flex-direction: column; align-items: center; gap: 7px; color: #fff6e8;
+  font-family: inherit; background: linear-gradient(180deg, rgba(46,18,40,.95), rgba(20,7,22,.95));
+  border: 3px solid var(--relic); box-shadow: 0 16px 38px rgba(0,0,0,.6), 0 0 26px var(--relic);
+  transition: transform .15s ease; }
+.relic-card:hover { transform: translateY(-8px) scale(1.04); }
+.relic-glyph { font-size: 52px; line-height: 1; color: var(--relic);
+  text-shadow: 0 0 22px var(--relic); }
+.relic-name { font-size: 23px; font-weight: 900; letter-spacing: .6px; }
+.relic-text { font-size: 17px; font-weight: 700; line-height: 1.3; color: #ffe9c9; }
+.relic-key { font-size: 13.5px; font-weight: 800; color: #e8cfae; letter-spacing: 1px; }
+
+.title-ladder { gap: 22px; margin-top: 12px; }
+.ladder-rival { display: flex; align-items: center; gap: 9px; text-align: left;
+  font-size: 17px; line-height: 1.2; text-shadow: 0 2px 6px rgba(0,0,0,.85); }
+.end-crown { filter: drop-shadow(0 16px 34px rgba(255,176,58,.45)); animation: title-bob 3s ease-in-out infinite; }
+.defeated-row { display: flex; gap: 30px; margin-top: 4px; }
+.defeated-rival { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.defeated-rival svg { filter: grayscale(.75) brightness(.75); }
+.defeated-rival b { font-size: 16px; color: #b6ff7a; letter-spacing: .6px;
+  text-shadow: 0 2px 6px rgba(0,0,0,.85); }
+.end-looming { filter: drop-shadow(0 20px 44px rgba(255,60,40,.4)); animation: rival-bob 3.4s ease-in-out infinite; }
+.scattered-backs { display: flex; align-items: center; gap: 4px; margin-top: -34px; }
+.scattered-backs .card-back { margin-left: -22px; filter: grayscale(.4) brightness(.8); }
+.scattered-backs .card-back:first-child { margin-left: 0; transform: rotate(-14deg); }
+.broken-heart { font-size: 64px; margin-left: 16px; }
+.end-screen .relic-row { justify-content: center; }
+.end-screen { justify-content: center; gap: 2px; }
+.stats-grid { margin-top: 18px; }
+.combo-banner { top: 455px; padding: 9px 38px 11px; }
+.combo-banner-title { font-size: 42px; } .combo-banner-sub { font-size: 21px; }
+.duel-log { left: 30px; top: 450px; transform: none; max-width: 290px;
+  white-space: normal; line-height: 1.3; }
+.fighter-name { white-space: nowrap; font-size: 25px; }
+.fighter-badges { flex-wrap: nowrap; }
+.badge { font-size: 15.5px; padding: 3px 10px; white-space: nowrap; }
+.player-panel { width: 344px; }
+.combo-tracker .relic-row { justify-content: center; margin-top: 10px; }
+.combo-tracker .relic-chip { font-size: 13.5px; }
+.combo-banner { top: 440px; }
+.screen > .duel-log { position: absolute; z-index: 2; }
+.interlude-screen { justify-content: flex-start; }
+.interlude-screen .screen-title { font-size: 62px; }
+.relic-draft { margin-top: 14px; }
+.relic-card { padding: 14px 18px 12px; }
+.next-rival { margin-top: 16px; padding: 10px 26px; }
+.interlude-screen .big-btn { margin-top: 16px; }

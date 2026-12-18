@@ -1,7 +1,7 @@
 // Duel state and rules. Pure logic, no DOM: every mutation appends an event
 // ({type, ...}) that render.js / effects.js turn into motion and sound.
 
-import { ELEMENTS, REACTIONS, RIVALS, PLAYER_MAX_LIFE, ENERGY_PER_TURN,
+import { ELEMENTS, REACTIONS, RIVALS, RELICS, PLAYER_MAX_LIFE, ENERGY_PER_TURN,
          HAND_LIMIT, OPENING_HAND, DRAW_PER_TURN } from './config.js';
 import { buildDeck, shuffleCards } from './cards.js';
 import { chooseRivalIntent } from './ai.js';
@@ -13,19 +13,27 @@ export function createRun(rng = Math.random) {
     playerLife: PLAYER_MAX_LIFE,
     stats: { turns: 0, cardsPlayed: 0, combos: 0, biggestHit: 0, damageDealt: 0, rivalsBeaten: 0 },
     duel: null,
+    relics: [],          // drafted relic ids, kept for the whole run
+    relicOffer: [],      // the three relics on the interlude table
+    phoenixUsed: false,
     rng,
   };
 }
 
+export const hasRelic = (run, id) => run.relics.includes(id);
+
 export function startDuel(run) {
   const def = RIVALS[run.ladderIndex];
+  const maxEnergy = ENERGY_PER_TURN + (hasRelic(run, 'sun-sigil') ? 1 : 0);
   const deck = shuffleCards(buildDeck(), run.rng);
   const duel = {
     rivalDef: def,
     rival: { life: def.life, maxLife: def.life, shield: 0, handCount: 5 },
-    player: { life: run.playerLife, maxLife: PLAYER_MAX_LIFE, shield: 0, thorns: 0 },
+    player: { life: run.playerLife, maxLife: PLAYER_MAX_LIFE,
+              shield: hasRelic(run, 'tide-charm') ? 3 : 0,
+              thorns: hasRelic(run, 'thorn-crown') ? 2 : 0 },
     deck, discard: [], hand: [], playedThisTurn: [],
-    energy: ENERGY_PER_TURN, maxEnergy: ENERGY_PER_TURN,
+    energy: maxEnergy, maxEnergy,
     turn: 1, phase: 'player',   // player | rival | over
     intent: null, charged: false, stunned: false,
     comboDone: {}, reactionDone: {}, log: [],
@@ -34,7 +42,7 @@ export function startDuel(run) {
   run.duel = duel;
   run.screen = 'duel';
   const events = [{ type: 'duel-start', rival: def.name }];
-  drawCards(run, OPENING_HAND, events);
+  drawCards(run, OPENING_HAND + (hasRelic(run, 'star-lens') ? 1 : 0), events);
   duel.intent = chooseRivalIntent(duel, run.rng);
   events.push({ type: 'intent', intent: duel.intent });
   return events;
@@ -82,6 +90,11 @@ function damagePlayer(run, amount, events, source) {
     events.push({ type: 'thorns', amount: d.player.thorns });
     damageRival(run, d.player.thorns, events, 'thorns');
   }
+  if (d.player.life <= 0 && hasRelic(run, 'phoenix-feather') && !run.phoenixUsed) {
+    run.phoenixUsed = true;
+    d.player.life = 8;
+    events.push({ type: 'revive', amount: 8 });
+  }
   if (d.player.life <= 0) events.push({ type: 'player-down' });
   return dealt;
 }
@@ -102,8 +115,10 @@ function checkCombos(run, card, events) {
     d.comboDone[card.el] = true;
     run.stats.combos++;
     const el = ELEMENTS[card.el];
-    events.push({ type: 'combo', element: card.el, name: el.comboName, text: el.comboText });
-    if (card.el === 'ember') damageRival(run, 4, events, 'combo');
+    const burn = hasRelic(run, 'ember-heart') ? 7 : 4;
+    events.push({ type: 'combo', element: card.el, name: el.comboName,
+                  text: card.el === 'ember' ? `+${burn} burn damage` : el.comboText });
+    if (card.el === 'ember') damageRival(run, burn, events, 'combo');
     if (card.el === 'wave') { d.player.shield += 4; drawCards(run, 1, events); }
     if (card.el === 'thorn') { healPlayer(run, 3, events); d.player.thorns += 3; }
     if (card.el === 'star') { d.energy += 2; drawCards(run, 1, events); }
@@ -198,13 +213,13 @@ export function beginPlayerTurn(run) {
   d.turn++;
   d.phase = 'player';
   d.energy = d.maxEnergy;
-  d.player.shield = 0;           // shield is a one-turn answer to the telegraph
+  d.player.shield = hasRelic(run, 'tide-charm') ? 3 : 0; // shield answers one telegraph
   d.playedThisTurn = [];
   d.comboDone = {};
   d.reactionDone = {};
   d.justDrawn.clear();
   d.rival.handCount = 4 + Math.floor(run.rng() * 3);
-  drawCards(run, DRAW_PER_TURN, events);
+  drawCards(run, DRAW_PER_TURN + (hasRelic(run, 'star-lens') ? 1 : 0), events);
   d.intent = chooseRivalIntent(d, run.rng);
   if (d.intent.kind === 'strike' && d.charged) d.charged = false;
   events.push({ type: 'intent', intent: d.intent }, { type: 'your-turn', turn: d.turn });
@@ -222,6 +237,8 @@ function finishDuel(run, won, events) {
       events.push({ type: 'run-win' });
     } else {
       run.screen = 'interlude';
+      const pool = shuffleCards(RELICS.filter(r => !hasRelic(run, r.id)), run.rng);
+      run.relicOffer = pool.slice(0, 3).map(r => r.id);
       run.playerLife = Math.min(PLAYER_MAX_LIFE, run.playerLife + 8); // catch your breath
       events.push({ type: 'duel-win', next: RIVALS[run.ladderIndex + 1].name });
     }
@@ -234,4 +251,11 @@ function finishDuel(run, won, events) {
 export function advanceLadder(run) {
   run.ladderIndex++;
   return startDuel(run);
+}
+
+// Draft the picked relic (interlude), then the caller advances the ladder.
+export function chooseRelic(run, id) {
+  if (run.relicOffer.includes(id) && !hasRelic(run, id)) run.relics.push(id);
+  run.relicOffer = [];
+  return [{ type: 'relic', id }];
 }

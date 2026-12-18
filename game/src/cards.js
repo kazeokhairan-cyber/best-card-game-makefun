@@ -64,3 +64,11 @@ export function seededRng(seed) {
     return s / 4294967296;
   };
 }
+
+// Rarity is read off cost and punch: epic cards wear a gold animated frame,
+// rare cards a bright silver one, so the best cards glow in the hand.
+export function cardRarity(card) {
+  if (card.cost >= 3 || card.value >= 13) return 'epic';
+  if (card.cost >= 2 || card.value >= 9 || card.kind === 'stun') return 'rare';
+  return 'common';
+}
